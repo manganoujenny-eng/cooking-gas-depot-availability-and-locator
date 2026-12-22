@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gas_depot
+      POSTGRES_USER: gas
+      POSTGRES_PASSWORD: local_development_only
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - gas_data:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gas -d gas_depot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  gas_data:
